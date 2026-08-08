@@ -33,3 +33,18 @@ def test_phase_one_api_flow(synthetic_sources):
         )
         assert executive.status_code == 200
         assert executive.json()["headline"] == "Fund a focused evidence-to-decision pilot"
+
+
+def test_cors_preflight_allows_configured_frontend_origin():
+    with TestClient(app) as client:
+        response = client.options(
+            "/api/v1/voc/analyze",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
